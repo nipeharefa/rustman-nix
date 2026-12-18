@@ -62,7 +62,7 @@ rustPlatform.buildRustPackage {
 
   installPhase = ''
     runHook preInstall
-    install -Dm755 target/release/rustman $out/bin/rustman
+    install -Dm755 target/*/release/rustman $out/bin/rustman
     runHook postInstall
   '';
 
