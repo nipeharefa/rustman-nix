@@ -13,6 +13,8 @@ rustPlatform.buildRustPackage {
     "rustman-cli"
   ];
 
+  dontCargoUseSystemLibs = true;
+
   doCheck = false;
 
   installPhase = ''
