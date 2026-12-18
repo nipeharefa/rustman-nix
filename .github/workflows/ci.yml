@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+          - macos-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+        with:
+          github_access_token: ${{ github.token }}
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Check flake
+        run: nix flake check --all-systems --no-build --print-build-logs
+
+      - name: Build rustman
+        run: nix build .#rustman --out-link result-rustman --print-build-logs
+
+      - name: Smoke test rustman
+        shell: bash
+        run: |
+          test -x result-rustman/bin/rustman
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            test -f result-rustman/share/applications/io.github.animeshchaudhri.rustman.desktop
+            test -f result-rustman/share/icons/hicolor/256x256/apps/io.github.animeshchaudhri.rustman.png
+          fi
+
+      - name: Build rustman-cli
+        run: nix build .#rustman-cli --out-link result-rustman-cli --print-build-logs
+
+      - name: Smoke test rustman-cli
+        run: |
+          test -x result-rustman-cli/bin/rustman-cli
+          ./result-rustman-cli/bin/rustman-cli --version
+
+      - name: Test importing from another flake
+        if: runner.os == 'Linux' && runner.arch == 'X64'
+        shell: bash
+        run: |
+          tmp="$(mktemp -d)"
+          cat > "$tmp/flake.nix" <<EOF
+          {
+            inputs.rustman-nix.url = "path:$GITHUB_WORKSPACE";
+            outputs = { rustman-nix, ... }: {
+              packages.x86_64-linux.default = rustman-nix.packages.x86_64-linux.rustman;
+            };
+          }
+          EOF
+          nix build "path:$tmp#default" --no-link --print-build-logs
