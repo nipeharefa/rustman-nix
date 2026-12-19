@@ -34,6 +34,12 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
 
+      - uses: cachix/cachix-action@v18
+        with:
+          name: ${{ vars.CACHIX_CACHE_NAME }}
+          authToken: ${{ github.event_name != 'pull_request' && secrets.CACHIX_AUTH_TOKEN || '' }}
+          skipPush: ${{ github.event_name == 'pull_request' }}
+
       - name: Check flake
         run: nix flake check --all-systems --no-build --print-build-logs
 
@@ -47,6 +53,13 @@ jobs:
           if [ "$RUNNER_OS" = "Linux" ]; then
             test -f result-rustman/share/applications/io.github.animeshchaudhri.rustman.desktop
             test -f result-rustman/share/icons/hicolor/256x256/apps/io.github.animeshchaudhri.rustman.png
+          else
+            app="result-rustman/Applications/Rustman.app"
+            test -x "$app/Contents/MacOS/rustman"
+            test -f "$app/Contents/Info.plist"
+            plutil -lint "$app/Contents/Info.plist"
+            test -f "$app/Contents/Resources/AppIcon.icns"
+            test -L result-rustman/bin/rustman
           fi
 
       - name: Build rustman-cli

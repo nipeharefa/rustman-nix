@@ -1,6 +1,13 @@
 {
   description = "Nix flake for Rustman, a native API testing desktop app";
 
+  nixConfig = {
+    extra-substituters = [ "https://neon-grafana.cachix.org" ];
+    extra-trusted-public-keys = [
+      "neon-grafana.cachix.org-1:ZIw+2WKcF6lKIuVbVvCC/9E8seoNd3upTLPpFUmJYCo="
+    ];
+  };
+
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     rustman = {

@@ -4,10 +4,12 @@ Nix flake for [Rustman](https://github.com/rust-man-org/rustman), a native API t
 
 ## Packages
 
-- `rustman`: the desktop app, built with `--no-default-features` so the in-app self-updater is disabled.
+- `rustman`: the desktop app, built with `--no-default-features` so the in-app self-updater is disabled. On macOS it ships `Applications/Rustman.app` and a `bin/rustman` symlink.
 - `rustman-cli`: the command line collection runner.
 
 Supported systems: `x86_64-linux`, `aarch64-linux`, `aarch64-darwin`.
+
+Builds are cached on Cachix at `https://neon-grafana.cachix.org` with public key `neon-grafana.cachix.org-1:ZIw+2WKcF6lKIuVbVvCC/9E8seoNd3upTLPpFUmJYCo=`.
 
 ## Usage
 
@@ -17,6 +19,20 @@ Build or run directly from this flake:
 nix build .#default
 nix run .#rustman
 nix run .#rustman-cli -- --version
+```
+
+On macOS, open the app bundle with:
+
+```sh
+open result/Applications/Rustman.app
+```
+
+The bundle is not signed or notarized. To use the cache manually:
+
+```sh
+nix --extra-experimental-features "nix-command flakes" build .#default \
+  --option extra-substituters https://neon-grafana.cachix.org \
+  --option extra-trusted-public-keys "neon-grafana.cachix.org-1:ZIw+2WKcF6lKIuVbVvCC/9E8seoNd3upTLPpFUmJYCo="
 ```
 
 ## Import into another flake
@@ -86,4 +102,15 @@ To update Rustman:
 
 `.github/workflows/ci.yml` checks the flake and builds `rustman` and `rustman-cli` natively on Linux x86_64, Linux aarch64, and macOS arm64 using GitHub Actions. It also verifies that a second flake can import this one.
 
-Binary caching with Cachix is not configured yet. The next step is adding `cachix/cachix-action@v18`, a `CACHIX_AUTH_TOKEN` repository secret, and a cache name once CI is green.
+CI uses `cachix/cachix-action@v18` with the repository variable `CACHIX_CACHE_NAME` (`neon-grafana`) and secret `CACHIX_AUTH_TOKEN`. Pushes to `main` and manual runs upload build results to `https://neon-grafana.cachix.org`; pull requests only read from the cache.
+
+To use the cache outside this flake:
+
+```nix
+nix.settings = {
+  extra-substituters = [ "https://neon-grafana.cachix.org" ];
+  extra-trusted-public-keys = [
+    "neon-grafana.cachix.org-1:ZIw+2WKcF6lKIuVbVvCC/9E8seoNd3upTLPpFUmJYCo="
+  ];
+};
+```
