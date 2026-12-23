@@ -11,7 +11,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     rustman = {
-      url = "github:rust-man-org/rustman/25eed9ad6b93c41f7b956af088a8fa56108a6471";
+      url = "github:rust-man-org/rustman/master";
       flake = false;
     };
   };

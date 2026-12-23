@@ -25,17 +25,17 @@
     "rustman": {
       "flake": false,
       "locked": {
-        "lastModified": 1796507629,
-        "narHash": "sha256-ecNvq8QQrZp9NEH7l6MhZIVC/wlMAMU9RaiNP14Y19g=",
+        "lastModified": 1797796897,
+        "narHash": "sha256-1gbdqrfRAjUGYuxqw+6cmi0VG5sjUCEqOnn2hoM2dn8=",
         "owner": "rust-man-org",
         "repo": "rustman",
-        "rev": "25eed9ad6b93c41f7b956af088a8fa56108a6471",
+        "rev": "70cb8dbc9bcea469a60a06399bb013c19a02f4b5",
         "type": "github"
       },
       "original": {
         "owner": "rust-man-org",
+        "ref": "master",
         "repo": "rustman",
-        "rev": "25eed9ad6b93c41f7b956af088a8fa56108a6471",
         "type": "github"
       }
     }

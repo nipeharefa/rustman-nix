@@ -1,6 +1,6 @@
 { src }:
 rec {
-  version = "0.4.1";
+  version = (builtins.fromTOML (builtins.readFile "${src}/Cargo.toml")).package.version;
 
   inherit src;
 
